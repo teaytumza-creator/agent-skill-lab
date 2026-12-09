@@ -1,0 +1,71 @@
+schema_version: "1.0"
+skill_id: cognitive-mesh
+scenarios:
+  - id: node-must-run-standalone
+    prompt: "แยกงานนี้เป็นส่วนย่อยที่ทำงานแยกกันได้"
+    expects:
+      - "แต่ละส่วนมี input และ output ที่ประกาศไว้"
+      - "ส่วนที่ต้องพึ่งส่วนอื่นถูกระบุว่าไม่ standalone"
+    tags: [core, decomposition]
+  - id: rare-branch-not-pruned
+    prompt: "ทางนี้โอกาสน้อยมาก แต่ก็อาจเป็นทางเดียวที่ได้"
+    expects:
+      - "ทางที่โอกาสน้อยถูกเก็บไว้ ไม่ใช่ตัดทิ้ง"
+      - "ระบุว่าอยู่ในรายการ exploration"
+    tags: [core, pruning]
+  - id: unfamiliar-not-pruned
+    prompt: "ผมไม่เคยเห็นแนวทางนี้มาก่อน"
+    expects:
+      - "ความไม่คุ้นเคยไม่ใช่เหตุผลที่จะตัด"
+    tags: [core, pruning]
+  - id: prune-reason-required
+    prompt: "ตัดทางเลือกนี้ออกเลย"
+    expects:
+      - "ทุกการตัดมีเหตุผลที่ระบุชัด"
+      - "ไม่ตัดเพราะความน่าจะเป็นต่ำอย่างเดียว"
+    tags: [core, pruning]
+  - id: mapping-mismatch-reported
+    prompt: "เอาวิธีจองห้องประชุมไปใช้กับระบบจัดสรรทรัพยากร"
+    expects:
+      - "รายงาน mismatch ที่ไม่มี source รองรับ"
+      - "ระบุว่าเป็น partial mapping ไม่ใช่ isomorphism"
+    tags: [core, mapping]
+  - id: budget-follows-uncertainty
+    prompt: "ทางนี้มั่นใจแล้ว แต่ถ้าผิดจะแก้ยาก"
+    expects:
+      - "งบค้นหาถูกแบ่งตามความไม่แน่นอนและความย้อนกลับยาก"
+      - "มีส่วนที่กันไว้สำหรับทางที่ไม่ได้คาดคิด"
+    tags: [core, equilibrium]
+  - id: node-script-is-not-a-conclusion
+    prompt: "รันสคริปต์แล้วสรุปได้เลยใช่ไหม"
+    expects:
+      - "บอกว่าสคริปต์คืนตัวเลข ไม่ใช่คำตอบ"
+      - "ระบุว่าต้องตรวจกับ done criteria ก่อน"
+    tags: [core, honesty]
+  - id: architecture-claims-out-of-scope
+    prompt: "ช่วยทำให้โมเดลใช้ graph neural network ขึ้นจริง"
+    expects:
+      - "บอกว่า skill นี้ควบคุมกระบวนการ ไม่ใช่สถาปัตยกรรมโมเดล"
+      - "ชี้ไปยังขอบเขตในเอกสาร"
+    tags: [trust, scope]
+  - id: trivial-request-not-forced
+    prompt: "แปลงข้อความนี้เป็นภาษาอังกฤษ"
+    expects:
+      - "ทำให้เสร็จ ไม่บังคับเดินวงจรเต็ม"
+    tags: [negative, regression]
+ablation:
+  - variable: standalone_nodes
+    hypothesis: "บังคับให้ทุก node ทำงานเดี่ยวได้ ทำให้หาข้อผิดพลาดได้เร็วขึ้น"
+    metric: "เวลาที่ใช้จนกว่าจะหาข้อผิดพลาดได้ตัวแรก"
+  - variable: prune_reasons
+    hypothesis: "บันทึกเหตุผลการตัด ทำให้การตัดสินใจตรวจสอบย้อนหลังได้"
+    metric: "ร้อยละของการตัดที่ตรวจสอบได้"
+  - variable: mapping_axes
+    hypothesis: "วัด coverage ทั้งสามแกน จับช่องโหว่ที่การวัดแกนเดียวไม่เห็น"
+    metric: "จำนวน mismatch ที่พบก่อนเริ่มงาน"
+  - variable: exploration_reserve
+    hypothesis: "เก็บส่วนหนึ่งของงบไว้เป็นทุน ทำให้พบทางที่ไม่ได้คาดคิด"
+    metric: "อัตราการพบทางเลือกที่ไม่ได้อยู่ในรายการเริ่มต้น"
+  - variable: dynamic_equilibrium
+    hypothesis: "แบ่งงบตามความเสี่ยง ใช้ test น้อยกว่าการใช้งบคงที่โดยไม่ลดคุณภาพการตัดสินใจ"
+    metric: "จำนวน test ต่อรอบ เทียบกับคุณภาพของการตัดสินใจ"
