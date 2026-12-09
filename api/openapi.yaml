@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: Agent Skill Registry API
+  version: "0.1.0"
+  summary: Proposed contract for listing and verifying skill packages.
+  description: >-
+    A proposal, not a running service. This repository contains no server and
+    no client. The contract is here so that a future registry can be built
+    without changing the repository layout, and so that reviewers can see
+    what "publishing a skill" would mean in machine terms.
+
+    The registry in this repository (registry/skills.yaml) is the source of
+    truth for this project. The API below is how a hosted registry would
+    expose the same information.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://registry.example.invalid
+    description: Placeholder. No registry server is deployed.
+tags:
+  - name: skills
+    description: Read and verify skill packages.
+  - name: versions
+    description: Pinned releases of a skill package.
+paths:
+  /skills:
+    get:
+      tags: [skills]
+      summary: List registered skills.
+      parameters:
+        - name: status
+          in: query
+          description: Filter by lifecycle status.
+          schema:
+            type: string
+            enum: [draft, experimental, reviewed, verified]
+        - name: skill_id
+          in: query
+          description: Filter by skill id.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The registered skills.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [skills]
+                properties:
+                  skills:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Skill"
+        "4XX":
+          $ref: "#/components/responses/Error"
+  /skills/{skill_id}:
+    get:
+      tags: [skills]
+      summary: Get one registered skill.
+      parameters:
+        - name: skill_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The registered skill.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+        "404":
+          $ref: "#/components/responses/Error"
+  /skills/{skill_id}/verify:
+    post:
+      tags: [skills]
+      summary: >-
+        Verify that a downloaded package matches its registered checksum.
+      description: >-
+        The client computes the same checksum the registry uses: for each
+        tracked file, the relative path, a NUL byte and the file bytes, in
+        sorted path order.
+      parameters:
+        - name: skill_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The verification result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Verification"
+        "404":
+          $ref: "#/components/responses/Error"
+  /skills/{skill_id}/versions:
+    get:
+      tags: [versions]
+      summary: List the releases of one skill.
+      parameters:
+        - name: skill_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The releases.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [versions]
+                properties:
+                  versions:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Version"
+components:
+  schemas:
+    Skill:
+      type: object
+      required: [skill_id, version, status, review_status, license, checksum_sha256, updated_at]
+      properties:
+        skill_id:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        path:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+          enum: [draft, experimental, reviewed, verified]
+        review_status:
+          type: string
+          enum: [draft, reviewed, verified]
+        license:
+          type: string
+        checksum_sha256:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+        updated_at:
+          type: string
+    Version:
+      type: object
+      required: [version, commit, checksum_sha256]
+      properties:
+        version:
+          type: string
+        commit:
+          type: string
+          description: Git commit the release was cut from.
+        checksum_sha256:
+          type: string
+        published_at:
+          type: string
+    Verification:
+      type: object
+      required: [skill_id, expected_checksum, actual_checksum, matches]
+      properties:
+        skill_id:
+          type: string
+        expected_checksum:
+          type: string
+        actual_checksum:
+          type: string
+        matches:
+          type: boolean
+        files_checked:
+          type: integer
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+  responses:
+    Error:
+      description: The request could not be served.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
