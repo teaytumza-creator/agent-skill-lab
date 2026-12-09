@@ -1,0 +1,92 @@
+# Run record schema — the artifact every round of the epistemic loop leaves behind.
+# One record per round. The agent writes it; the validator and any downstream
+# review read it. Keep it small: a record that nobody reads is not a record.
+
+schema_version: "1.0"
+type: object
+required:
+  - goal
+  - done_criteria
+  - hypotheses
+  - decision
+  - confidence
+  - created_at
+properties:
+  goal:
+    type: string
+    description: "One sentence: the outcome that was asked for."
+  done_criteria:
+    type: string
+    description: "How success is observed. If it cannot be measured, a named proxy and why."
+  proxy_note:
+    type: string
+    description: "Present only when done_criteria is a proxy rather than a real criterion."
+  constraints:
+    type: array
+    items:
+      type: object
+      required: [id, tier, statement, source]
+      properties:
+        id: { type: string }
+        tier:
+          type: string
+          enum: [hard, soft, preference]
+        statement: { type: string }
+        source:
+          type: string
+          description: "Where it came from: user, environment, document, world-level, or prior work."
+  hypotheses:
+    type: array
+    minItems: 3
+    description: "At least two competing hypotheses plus a null hypothesis."
+    items:
+      type: object
+      required: [id, claim, predicted_true, predicted_false, evidence_tag]
+      properties:
+        id: { type: string }
+        claim: { type: string }
+        predicted_true: { type: string }
+        predicted_false: { type: string }
+        evidence_tag:
+          type: string
+          enum: [assumption, derived, reported, measured]
+  tests:
+    type: array
+    items:
+      type: object
+      required: [what, result, evidence_tag]
+      properties:
+        what: { type: string }
+        result: { type: string }
+        evidence_tag:
+          type: string
+          enum: [assumption, derived, reported, measured]
+        note: { type: string }
+  decision:
+    type: string
+    enum: [pass, close, fail]
+  confidence:
+    type: number
+    minimum: 0
+    maximum: 1
+    description: "Must not exceed the ceiling of the weakest evidence tag used above."
+  unknowns:
+    type: array
+    items: { type: string }
+  next_test:
+    type: string
+    description: "The single most informative next test. Empty only when the decision is pass."
+  created_at:
+    type: string
+    description: "ISO 8601 timestamp."
+  skill_version:
+    type: string
+  # Optional: link to the loop guard decision for this round.
+  guard:
+    type: object
+    properties:
+      fingerprint: { type: string }
+      trigger:
+        type: string
+        enum: [repeat_state, budget_exhausted, repeated_request, no_progress, none]
+      reframe_used: { type: boolean }
