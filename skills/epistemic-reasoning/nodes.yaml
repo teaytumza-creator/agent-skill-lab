@@ -1,0 +1,106 @@
+schema_version: "1.0"
+skill_id: epistemic-reasoning
+entry_node: frame
+# terminal_nodes lists the node that produces the workflow outcome. "record" and
+# "guard" are the mandatory wrap-up of every round and close the loop back to
+# "hypothesize", bounded by limits.maximum_reframes.
+terminal_nodes: [decide]
+limits: {maximum_reframes: 1, retries_after_failed_test: 1}
+nodes:
+  - id: frame
+    purpose: >-
+      Convert the request into a goal and a measurable done_criteria, or propose
+      a named proxy when the criteria cannot be measured.
+    inputs:
+      - user request
+      - conversation context
+    outputs:
+      - goal
+      - done_criteria
+      - proxy_note
+    next: [constrain]
+  - id: constrain
+    purpose: >-
+      Load every applicable constraint and write the constraint card before any
+      answer content is drafted.
+    inputs:
+      - goal
+      - user instructions
+      - environment limits
+      - referenced documents
+    outputs:
+      - constraint_card
+      - tiered_constraints
+    next: [hypothesize]
+  - id: hypothesize
+    purpose: >-
+      Produce at least two competing hypotheses plus a null, each stating what
+      would be seen if it were true and what would be seen if it were false.
+    inputs:
+      - goal
+      - done_criteria
+      - constraint_card
+    outputs:
+      - hypotheses
+      - predictions
+    next: [test]
+  - id: test
+    purpose: >-
+      Run the test most likely to falsify a hypothesis, using tools when they
+      are available and an evidence tag when they are not.
+    inputs:
+      - hypotheses
+      - available tools
+      - search_budget
+    outputs:
+      - test_log
+      - evidence_entries
+    next: [evaluate]
+  - id: evaluate
+    purpose: >-
+      Compare the results with the done criteria and re-check every hard
+      constraint one by one.
+    inputs:
+      - test_log
+      - done_criteria
+      - constraint_card
+    outputs:
+      - evaluation
+      - constraint_check
+    next: [decide]
+  - id: decide
+    purpose: >-
+      Produce the round verdict (pass / close / fail) against the done criteria
+      together with a confidence value.
+    inputs:
+      - evaluation
+      - constraint_check
+      - evidence_entries
+    outputs:
+      - decision
+      - confidence
+    next: [record]
+  - id: record
+    purpose: >-
+      Write the run record for the round, conforming to
+      assets/run_record.schema.yaml.
+    inputs:
+      - decision
+      - hypotheses
+      - test_log
+      - evidence_entries
+    outputs:
+      - run_record
+    next: [guard]
+  - id: guard
+    purpose: >-
+      Fingerprint the state, check the loop-guard triggers, and either continue
+      the loop or stop and ask the user the single most useful question.
+    inputs:
+      - run_record
+      - state_fingerprint
+      - budget
+    outputs:
+      - guard_decision
+      - next_test
+    next: [hypothesize]
