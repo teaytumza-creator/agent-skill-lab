@@ -1,0 +1,106 @@
+schema_version: "1.0"
+skill_id: outcome-grounded-reasoning
+entry_node: intake
+terminal_nodes: [record]
+limits: {maximum_reframes: 2, retries_after_failed_test: 1}
+nodes:
+  - id: intake
+    purpose: >-
+      Identify the current goal, the deliverable, and the observable success
+      condition. Everything downstream is measured against this node.
+    inputs:
+      - user request
+      - conversation context
+      - available tools
+    outputs:
+      - goal
+      - deliverable
+      - acceptance_test
+      - missing_information
+    next: [evidence_and_constraints]
+  - id: evidence_and_constraints
+    purpose: >-
+      Separate hard constraints, soft constraints, evidence, assumptions, and
+      unknowns, and report the conflicts between them.
+    inputs:
+      - goal
+      - deliverable
+      - relevant context
+    outputs:
+      - hard_constraints
+      - soft_constraints
+      - evidence
+      - assumptions
+      - unknowns
+      - constraint_conflicts
+    next: [representation_and_mapping]
+  - id: representation_and_mapping
+    purpose: >-
+      Represent the task at macro and micro scale and test cross-domain
+      structural mappings, recording the mismatches instead of hiding them.
+    inputs:
+      - goal
+      - hard_constraints
+      - evidence
+      - assumptions
+    outputs:
+      - macro_model
+      - micro_model
+      - entities_and_relations
+      - mapping_mismatches
+      - candidate_tests
+    next: [candidate_generation]
+  - id: candidate_generation
+    purpose: >-
+      Generate a small, diverse set of feasible approaches, each with the way it
+      could achieve the outcome, the constraints it must satisfy, the evidence
+      it depends on, its cost and reversibility, and the next test that would
+      distinguish it from the alternatives.
+    inputs:
+      - macro_model
+      - micro_model
+      - unknowns
+      - constraint_conflicts
+    outputs:
+      - candidates
+      - discriminating_tests
+    next: [filter_and_compare]
+  - id: filter_and_compare
+    purpose: >-
+      Remove options that violate a hard constraint, then compare the rest on
+      goal fit, evidence quality, residual risk, cost, time, and reversibility.
+    inputs:
+      - candidates
+      - hard_constraints
+      - evidence
+    outputs:
+      - surviving_options
+      - prune_reasons
+      - chosen_option
+    next: [test_act_and_verify]
+  - id: test_act_and_verify
+    purpose: >-
+      Check the action is authorised and in scope, define the expected result,
+      run it, and verify against the acceptance test.
+    inputs:
+      - chosen_option
+      - acceptance_test
+      - available tools
+    outputs:
+      - action_log
+      - verification
+      - status
+    next: [record]
+  - id: record
+    purpose: >-
+      Write the round into the epistemic ledger: scope, tested cases, failures,
+      limitations, and the next action. A round that is not recorded cannot be
+      learned from.
+    inputs:
+      - verification
+      - status
+      - unknowns
+      - assumptions
+    outputs:
+      - ledger_entry
+      - next_action
