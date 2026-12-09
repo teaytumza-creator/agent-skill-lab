@@ -1,0 +1,34 @@
+schema_version: "1.0"
+skill_id: epistemic-reasoning
+version: "0.1.0"
+status: draft
+entrypoint: SKILL.md
+license: Apache-2.0
+description: >-
+  Evidence-backed reasoning loop. Frames the goal and done criteria, writes a
+  constraint card before answering, tests competing hypotheses, decides pass or
+  close or fail, records the round, and guards against looping.
+modes:
+  - id: manual
+    description: >-
+      Run the loop in the conversation with no scripts. Use when there are only
+      a few candidate answers and the discriminating test is obvious.
+    script: null
+    requires_tools: false
+  - id: scripted
+    description: >-
+      Explore a larger option space with the bounded search script under a hard
+      budget, then evaluate the surviving options with the same loop.
+    script: scripts/bounded_search.py
+    requires_tools: true
+defaults:
+  max_reframes: 1
+  max_tests: 8
+  search_budget: 20
+  confidence_ceiling_note: >-
+    Provisional ceilings are recorded in references/evidence-and-calibration.md
+    and are explicitly marked as not calibrated.
+review:
+  # minimum number of independent reviewers, as a list
+  required_reviewers: [2]
+  status: pending
