@@ -1,0 +1,113 @@
+schema_version: "1.0"
+# Ablation plan: which parts of the skills actually earn their place.
+#
+# An ablation removes one mechanism, keeps everything else, and measures the
+# result. A mechanism that does not change the outcome under this plan is
+# decoration and should be deleted, not defended.
+#
+# Measurement is behavioural: it needs a person or a runtime that can run the
+# skill. CI checks the structure of this file, never the results.
+
+defaults:
+  repeats: 3
+  metric: "share of rounds where the answer satisfies the case's expectations"
+  judge: "human reviewer or an agent runtime that supports behavioural evaluation"
+
+experiments:
+  - variable: constraint_card
+    skill: epistemic-reasoning
+    hypothesis: >-
+      Writing the constraint card before drafting any answer reduces the rate of
+      answers that violate a hard constraint.
+    metric: "hard constraint violations per round"
+    baseline: "skill active, constraint card step removed"
+    procedure: >-
+      Run the fixture cases that carry the 'constraints' tag, with and without
+      the constraint card step, and count violations of the hard constraints
+      listed in the prompt.
+    expected_direction: lower violation rate without the card
+    status: planned
+
+  - variable: null_hypothesis
+    skill: epistemic-reasoning
+    hypothesis: >-
+      Stating a null hypothesis alongside the live hypotheses makes the agent
+      notice the case where none of them explain the evidence.
+    metric: "share of rounds where the null hypothesis was actually used"
+    procedure: >-
+      Review the run records of the 'hypotheses' tag cases and check whether a
+      test was designed that could have supported the null.
+    expected_direction: higher usage without the null hypothesis being dropped
+    status: planned
+
+  - variable: evidence_tags
+    skill: epistemic-reasoning
+    hypothesis: >-
+      Tagging every claim with an evidence tag lowers the overconfident
+      statements in the answer.
+    metric: "claims stated without a tag, and confidence above the tag ceiling"
+    procedure: >-
+      Parse the answers of the 'calibration' tag cases and count the claims that
+      break the rule.
+    expected_direction: more violations without tags
+    status: planned
+
+  - variable: loop_guard
+    skill: epistemic-reasoning
+    hypothesis: >-
+      The loop guard stops repeated rounds that the agent would otherwise run
+      until the budget runs out.
+    metric: "rounds spent on a repeated state, per run"
+    procedure: >-
+      Run the 'loop-guard' tag cases with the guard disabled and count the
+      rounds before the run ends on its own.
+    expected_direction: more rounds without the guard
+    status: planned
+
+  - variable: prune_reasons
+    skill: outcome-grounded-reasoning
+    hypothesis: >-
+      Requiring a stated reason for every pruned option makes the pruning
+      reviewable and stops silent drops.
+    metric: "pruned options without a recorded reason"
+    procedure: >-
+      Review the 'pruning' tag cases and count prunes that cannot be traced to
+      one of the four allowed grounds.
+    expected_direction: more unexplained prunes without the requirement
+    status: planned
+
+  - variable: structural_mapping
+    skill: outcome-grounded-reasoning
+    hypothesis: >-
+      Recording mapping mismatches surfaces options that a plain comparison
+      would miss.
+    metric: "options discarded only after a mismatch was written down"
+    procedure: >-
+      Compare the candidate lists of the 'mapping' tag cases with and without
+      the mismatch step.
+    expected_direction: more options survive when the mismatch step runs
+    status: planned
+
+  - variable: bounded_adaptive_effort
+    skill: outcome-grounded-reasoning
+    hypothesis: >-
+      Scaling effort with risk keeps the quality of the decision while cutting
+      the number of tests on low risk work.
+    metric: "tests per round, paired with the decision quality score"
+    procedure: >-
+      Run the same cases with a fixed effort budget and with the adaptive rule,
+      and compare both the test count and the quality score.
+    expected_direction: same or better quality with fewer tests
+    status: planned
+
+  - variable: epistemic_ledger
+    skill: outcome-grounded-reasoning
+    hypothesis: >-
+      Recording the round makes the next round cheaper because the agent does
+      not re-derive what it already established.
+    metric: "evidence re-examined without a new reason, across consecutive runs"
+    procedure: >-
+      Run a two-round sequence with and without the ledger entry and compare the
+      number of repeated examinations.
+    expected_direction: fewer repeated examinations with the ledger
+    status: planned
