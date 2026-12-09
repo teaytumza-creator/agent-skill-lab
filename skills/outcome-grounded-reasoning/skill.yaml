@@ -1,0 +1,38 @@
+schema_version: "1.0"
+skill_id: outcome-grounded-reasoning
+version: "0.1.0"
+status: experimental
+entrypoint: SKILL.md
+license: Apache-2.0
+description: >-
+  Turns an under-specified request into a bounded, testable line of work. Fixes
+  the goal and the observable acceptance test, separates hard constraints from
+  evidence and assumptions, builds macro and micro models with cross-domain
+  structural mappings, generates a small diverse set of feasible approaches with
+  discriminating tests, prunes only on stated grounds, then acts, verifies
+  against the acceptance test, and records the result in an epistemic ledger.
+modes:
+  - id: manual
+    description: >-
+      Run the workflow in the conversation. Use when there are only a few
+      candidate approaches and the cheapest discriminating test is obvious.
+    script: null
+    requires_tools: false
+  - id: scripted
+    description: >-
+      Use when the option space is too large to enumerate by hand. The runtime
+      that supports this skill provides the node runners; the nodes are
+      declarative until such a runtime exists.
+    script: null
+    requires_tools: true
+defaults:
+  max_reframes: 2
+  max_tests: 6
+  search_budget: 12
+  confidence_ceiling_note: >-
+    No numeric confidence ceiling is configured for this skill. Use qualitative
+    confidence unless a calibrated model is supplied.
+review:
+  # minimum number of independent reviewers, as a list
+  required_reviewers: [2]
+  status: pending
