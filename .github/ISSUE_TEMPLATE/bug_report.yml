@@ -1,0 +1,39 @@
+name: รายงานปัญหา
+description: skill ทำงานผิด หรือคำสั่งทำให้เอเจนต์ทำผิด
+labels: ["bug"]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill ที่เกี่ยวข้อง
+      placeholder: epistemic-reasoning
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: คำสั่งที่ทำซ้ำปัญหาได้
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ผลที่ควรเป็น
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: ผลที่เกิดจริง
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Runtime / เวอร์ชัน
+      placeholder: MiniMax Code 0.x / Claude Code ...
+  - type: textarea
+    id: notes
+    attributes:
+      label: หมายเหตุเพิ่ม
+      description: ห้ามแนบ credential หรือข้อมูลส่วนบุคคล
