@@ -1,0 +1,35 @@
+schema_version: "1.0"
+skill_id: cognitive-mesh
+version: "0.1.0"
+status: draft
+entrypoint: SKILL.md
+license: Apache-2.0
+description: >-
+  Works a problem as a mesh of small independently runnable nodes: frame the
+  goal, decompose into standalone parts, prune the branches that cannot work,
+  measure coverage along the latent, intent and structure axes, spread a search
+  budget by risk and uncertainty, compose the survivors into an ordered plan,
+  and verify the result.
+modes:
+  - id: manual
+    description: >-
+      Do the decomposition, pruning and mapping in the conversation, with the
+      node scripts only used for the mechanical parts. Use when the space is
+      small and the trade-offs are the interesting part.
+    script: null
+    requires_tools: false
+  - id: scripted
+    description: >-
+      Run the node scripts for pruning, mapping, budget allocation and
+      composition. Use when the branch set is too large to judge by hand.
+    script: nodes/prune.py
+    requires_tools: true
+defaults:
+  max_reframes: 1
+  max_tests: 8
+  search_budget: 20
+  exploration_reserve: 0.15
+review:
+  # minimum number of independent reviewers, as a list
+  required_reviewers: [2]
+  status: pending
