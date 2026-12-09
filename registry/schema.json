@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/teaytumza-creator/agent-skill-lab/registry/schema.json",
+  "title": "Skill registry",
+  "description": "Registry of the skill packages in this repository, with the checksum of each package.",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "skills"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "updated_at": { "type": "string" },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "skill_id",
+          "path",
+          "version",
+          "status",
+          "review_status",
+          "license",
+          "checksum_sha256",
+          "updated_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "skill_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Must equal the directory name of the skill package."
+          },
+          "path": {
+            "type": "string",
+            "description": "Repository relative path of the skill package."
+          },
+          "version": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "experimental", "reviewed", "verified"]
+          },
+          "review_status": {
+            "type": "string",
+            "enum": ["draft", "reviewed", "verified"]
+          },
+          "license": { "type": "string" },
+          "checksum_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "updated_at": { "type": "string" }
+        }
+      }
+    }
+  }
+}
