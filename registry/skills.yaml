@@ -1,0 +1,27 @@
+schema_version: '1.0'
+updated_at: '2026-12-08'
+skills:
+- skill_id: epistemic-reasoning
+  path: skills/epistemic-reasoning
+  version: 0.1.0
+  status: draft
+  review_status: draft
+  license: Apache-2.0
+  checksum_sha256: d3746e5f4b02b0eab78e715155799b83baddf56fbbee198d1d514bc2d3876aeb
+  updated_at: '2026-12-08'
+- skill_id: outcome-grounded-reasoning
+  path: skills/outcome-grounded-reasoning
+  version: 0.1.0
+  status: experimental
+  review_status: draft
+  license: Apache-2.0
+  checksum_sha256: eff28bf3aace2c18f17c9afafd1738a23209dc6aa5c8f61e3688db439d592104
+  updated_at: '2026-12-08'
+- skill_id: cognitive-mesh
+  path: skills/cognitive-mesh
+  version: 0.1.0
+  status: draft
+  review_status: draft
+  license: Apache-2.0
+  checksum_sha256: b93bc3cd4eba43f18f98606f0494a4b26fccf93b703ecf78247612af305fe80f
+  updated_at: '2026-12-08'
