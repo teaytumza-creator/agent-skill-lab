@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: คำถามเกี่ยวกับการใช้งาน
+    url: https://github.com/teaytumza-creator/agent-skill-lab/discussions
+    about: ถามว่าจะติดตั้งหรือใช้ skill อย่างไร
+  - name: ความปลอดภัย
+    url: https://github.com/teaytumza-creator/agent-skill-lab/security/advisories/new
+    about: รายงานช่องโหว่แบบไม่เปิดเผย
