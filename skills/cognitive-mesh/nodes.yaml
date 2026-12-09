@@ -1,0 +1,95 @@
+schema_version: "1.0"
+skill_id: cognitive-mesh
+entry_node: frame
+terminal_nodes: [record]
+limits: {maximum_reframes: 1, retries_after_failed_test: 1}
+nodes:
+  - id: frame
+    purpose: >-
+      State the goal and the done criteria before any decomposition happens.
+    inputs:
+      - user request
+      - constraints
+    outputs:
+      - goal
+      - done_criteria
+    next: [decompose]
+  - id: decompose
+    purpose: >-
+      Cut the work into nodes that each run on their own, with declared inputs
+      and outputs and no hidden dependency on another node.
+    inputs:
+      - goal
+      - done_criteria
+    outputs:
+      - node_set
+      - node_contracts
+    next: [prune]
+  - id: prune
+    purpose: >-
+      Remove branches that violate a hard constraint, cannot be tested, are
+      dominated, repeat a state, or have nothing left to explore. Keep the rare
+      and the unfamiliar.
+    inputs:
+      - node_set
+      - hard_constraints
+    outputs:
+      - kept_branches
+      - prune_reasons
+    next: [map]
+  - id: map
+    purpose: >-
+      Measure how well the surviving structure covers the goal along the
+      latent, intent and structure axes, and record the unsupported targets.
+    inputs:
+      - kept_branches
+      - target_structure
+    outputs:
+      - coverage
+      - support
+      - mismatches
+    next: [equilibrium]
+  - id: equilibrium
+    purpose: >-
+      Allocate the bounded exploration budget by value of information,
+      uncertainty and irreversibility, keeping a reserve for the unpredicted.
+    inputs:
+      - kept_branches
+      - budget
+    outputs:
+      - allocation
+      - reserve
+    next: [compose]
+  - id: compose
+    purpose: >-
+      Order the nodes by dependency and state what each produces, keeping every
+      node contract intact.
+    inputs:
+      - kept_branches
+      - allocation
+    outputs:
+      - node_plan
+      - composition_errors
+    next: [verify]
+  - id: verify
+    purpose: >-
+      Run the composed plan against the done criteria and separate what was
+      checked from what is still a claim.
+    inputs:
+      - node_plan
+      - done_criteria
+    outputs:
+      - verification
+      - verdict
+    next: [record]
+  - id: record
+    purpose: >-
+      Write the round into the ledger: scope, tested cases, failures,
+      limitations, next action.
+    inputs:
+      - verification
+      - verdict
+      - unknowns
+    outputs:
+      - ledger_entry
+      - next_action
