@@ -1,0 +1,40 @@
+name: ข้อเสนอ skill หรือการแก้ไข
+description: เสนอ skill ใหม่ หรือเสนอการเปลี่ยนกลไกของ skill ที่มีอยู่
+labels: ["skill-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ขอบคุณที่เสนอ กรุณาอธิบายให้ชัดว่าปัญหาคืออะไร และผลที่คาดหวังคืออะไร
+        การเปลี่ยนแปลงที่แตะกลไกหลัก (constraint, evidence tag, loop guard) ต้องผ่านการ review
+  - type: input
+    id: problem
+    attributes:
+      label: ปัญหาที่ต้องการแก้
+      description: อธิบายสถานการณ์จริงที่ skill ปัจจุบันทำไม่ได้หรือทำผิด
+    validations:
+      required: true
+  - type: textarea
+    id: input_output
+    attributes:
+      label: Input / Output ที่คาดหวัง
+      description: อินพุตที่เอเจนต์ได้รับ และผลลัพธ์ที่ถูกต้อง
+    validations:
+      required: true
+  - type: textarea
+    id: failure_cases
+    attributes:
+      label: เคสที่ล้มเหลว
+      description: กรณีที่ skill จะทำผิด และอาการที่สังเกตได้
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: หลักฐานว่าการเปลี่ยนมีผลจริง
+      description: กรณีทดสอบ, log, หรือการวัดที่รองรับ
+  - type: input
+    id: scope
+    attributes:
+      label: ขอบเขตที่กระทบ
+      description: เช่น epistemic-reasoning / outcome-grounded-reasoning / ทั้ง repo
