@@ -1,0 +1,3 @@
+# Runtime dependencies for the repository tooling.
+# The skill packages themselves are instruction files and need no runtime.
+PyYAML>=6.0
