@@ -40,6 +40,8 @@ pytest -q
 
 CI จะรันชุดเดียวกันทุก pull request — ดู [`.github/workflows/validate.yml`](.github/workflows/validate.yml)
 
+> หมายเหตุ: ไฟล์ workflow ถูก commit ไว้ในระบบ แต่ต้องเพิ่มเข้า repo ด้วย token ที่มีสิทธิ์ `workflows` (บัญชี GitHub App ที่เชื่อมอยู่ยังเขียนโฟลเดอร์ `.github/workflows/` ไม่ได้) — เปิดไฟล์ดังกล่าวแล้วกด Run workflow เพื่อยืนยันว่า CI ผ่าน
+
 ## ขอบเขตและความน่าเชื่อถือ
 
 - skill คือ **คำสั่ง** ไม่ใช่โค้ดที่บังคับพฤติกรรมได้เอง
